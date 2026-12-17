@@ -1,0 +1,13 @@
+{
+  "blank-lines": "Surround top-level function and class definitions with two blank lines. Method definitions inside a class are surrounded by a single blank line.",
+  "class-names": "Class names should normally use the CapWords convention. The naming convention for functions may be used instead in cases where the interface is documented and used primarily as a callable.",
+  "constants": "Constants are usually defined on a module level and written in all capital letters with underscores separating words. Examples include MAX_OVERFLOW and TOTAL .",
+  "function-and-method-arguments": "Always use self for the first argument to instance methods. Always use cls for the first argument to class methods.",
+  "function-and-variable-names": "Function names should be lowercase, with words separated by underscores as necessary to improve readability. Variable names follow the same convention as function names.",
+  "imports": "It’s okay to say this though: Imports should be grouped in the following order:",
+  "indentation": "Use 4 spaces per indentation level. Continuation lines should align wrapped elements either vertically using Python’s implicit line joining inside parentheses, brackets and braces, or using a hanging indent [1] . When using a hanging indent the following should be considered; there should be no arguments on the first line and further indentation should be used to clearly distinguish itself as a continuation line:",
+  "maximum-line-length": "Limit all lines to a maximum of 79 characters. For flowing long blocks of text with fewer structural restrictions (docstrings or comments), the line length should be limited to 72 characters.",
+  "other-recommendations": "When combining an argument annotation with a default value, however, do use spaces around the = sign: Rather not:",
+  "package-and-module-names": "Modules should have short, all-lowercase names. Underscores can be used in the module name if it improves readability. Python packages should also have short, all-lowercase names, although the use of underscores is discouraged. When an extension module written in C or C++ has an accompanying Python module that provides a higher level (e.g. more object oriented) interface, the C/C++ module has a leading underscore (e.g. _socket ).",
+  "pet-peeves": "Avoid extraneous whitespace in the following situations:"
+}
