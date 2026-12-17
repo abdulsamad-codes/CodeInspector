@@ -63,3 +63,7 @@ def test_disabled_rules_do_not_lower_scores(tmp_path):
     assert report["scores"]["completeness"] is None
     assert report["scores"]["overall"] == 100
     assert "function-name" in report["disabled"]
+
+
+def test_any_penalty_keeps_the_score_below_100():
+    assert category_score(penalty=1, lines=2873) == 99

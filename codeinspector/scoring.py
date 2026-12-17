@@ -1,5 +1,7 @@
 """Turn findings into scores with a calculation anyone can redo."""
 
+import math
+
 from codeinspector.rules import CATEGORIES, RULES
 
 SMALLEST_SIZE = 100
@@ -7,9 +9,9 @@ GRADES = ((90, "A"), (80, "B"), (70, "C"), (60, "D"), (0, "F"))
 
 
 def category_score(penalty, lines):
-    """100 minus the penalty points per 100 lines of code."""
+    """100 minus the penalty points per 100 lines, rounded down."""
     per_hundred = penalty * 100 / max(lines, SMALLEST_SIZE)
-    return max(0, round(100 - per_hundred))
+    return max(0, math.floor(100 - per_hundred))
 
 
 def grade_for(score):
@@ -29,7 +31,7 @@ def score_report(findings, context):
         for category in CATEGORIES
     }
     values = [entry["score"] for entry in scores.values() if entry]
-    overall = round(sum(values) / len(values)) if values else None
+    overall = sum(values) // len(values) if values else None
     return {**scores, "overall": overall}
 
 
