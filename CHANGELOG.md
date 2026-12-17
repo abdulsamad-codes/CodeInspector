@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.4.0
+
+A web service around the engine.
+
+- Check an uploaded ZIP or a public GitHub repository, with size and path limits.
+- Save and share reports in Supabase Postgres, with an hourly request limit.
+- Scrape PEP 8 guidance from peps.python.org, with a copy shipped as a fallback.
+
 ## 0.3.0
 
 The analysis engine is complete.
