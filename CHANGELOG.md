@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added Python file discovery and a command that lists the files found, with tests.
 - Clarified the workflow for focused commits on main and the exact Assignment 1 submission files.
 - Split the next development tasks into smaller pieces, with tests included in each task.
 

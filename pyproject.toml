@@ -1,0 +1,13 @@
+[project]
+name = "codeinspector"
+version = "0.1.2"
+description = "A clean code evaluator for student Python projects."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

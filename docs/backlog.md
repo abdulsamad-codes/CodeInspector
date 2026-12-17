@@ -7,8 +7,8 @@ All tasks belong to Abdul Samad. Individual work has instructor permission.
 | Requirements, PDF, README, and repository conventions | First | Prepared; personal review pending |
 | Public repository and initial version tag | First | Verified |
 | Submit repository link and requirements PDF | First | Pending |
-| Discover Python files and skip excluded folders | High - next | To do |
-| Parse source safely and handle file/syntax errors | High | To do |
+| Discover Python files and skip excluded folders | High | Done |
+| Parse source safely and handle file/syntax errors | High - next | To do |
 | Add PEP 8 naming checks | High | To do |
 | Add PEP 8 formatting checks | High | To do |
 | Add course function rules | High | To do |

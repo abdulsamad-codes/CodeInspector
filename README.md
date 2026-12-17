@@ -4,7 +4,7 @@ A clean code evaluator for student Python projects.
 
 This is my semester project for Software Construction and Development at IMSciences, taught by Engr. Muhammad Umer Haroon. It will read a Python project and suggest improvements to its naming, formatting, functions, and missing documentation.
 
-**Current status:** Assignment 1 documents are prepared. The analyzer is planned; implementation has not started.
+**Current status:** Development has started. The tool can find the Python files in a project folder; parsing and code checks are not implemented yet.
 
 ## About Me
 
@@ -13,6 +13,29 @@ Abdul Samad | BSSE, Group A | Semester 5 | Roll number 2
 GitHub: [abdulsamad-codes](https://github.com/abdulsamad-codes)
 
 I am working individually with the instructor's permission and will handle development, testing, documentation, and Git updates.
+
+## How to Run
+
+Needs Python 3.11 or newer. The tool uses only the standard library; pytest is needed for tests.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install pytest
+```
+
+List the Python files that would be checked:
+
+```powershell
+.venv\Scripts\python -m codeinspector path\to\project
+```
+
+It skips `.git`, `.venv`, `venv`, `__pycache__`, `build`, `dist` and `*.egg-info` folders, and does not follow links or junctions.
+
+Run the tests:
+
+```powershell
+.venv\Scripts\python -m pytest
+```
 
 ## What It Will Check
 
@@ -37,6 +60,9 @@ CodeInspector/
 |-- .gitignore
 |-- README.md
 |-- CHANGELOG.md
+|-- pyproject.toml
+|-- codeinspector/
+|-- tests/
 `-- docs/
     |-- requirements.md
     |-- requirements.pdf
@@ -45,8 +71,6 @@ CodeInspector/
         |-- Assignment_1_SCD_IMSCIENCES.pdf
         `-- CodeInspector_Project_Proposal.pdf
 ```
-
-Application code and tests will be added when development begins.
 
 ## Naming and Versions
 

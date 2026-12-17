@@ -10,3 +10,6 @@ reports/
 
 # Local secrets
 .env
+
+# Test cache
+.pytest_cache/
