@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.3.0
+
+The analysis engine is complete.
+
+- Naming, formatting, course rule, completeness, unused import and duplicate checks.
+- Scores with their calculation, a settings file, and JSON and HTML export.
+- The engine passes its own checks.
+
 - Organized folders, added editor and line-ending settings, and a build plan.
 
 ## 0.2.0 - 17 December 2026
