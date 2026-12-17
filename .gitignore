@@ -21,3 +21,8 @@ reports/
 node_modules/
 web/dist/
 .vercel/
+# Built website
+public/
+
+# Browser check output
+.playwright-mcp/

@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f8f5;
+  --color-ink: #101418;
+  --color-soft: #4a525a;
+  --color-rule: #c3c8c4;
+  --color-mark: #b83c00;
+  --color-tint: #fbeee6;
+  --color-pass: #0b6b45;
+  --color-blueprint: #17457a;
+  --font-display: "Archivo Variable", sans-serif;
+  --font-sans: "Atkinson Hyperlegible", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans text-base leading-relaxed;
+    /* drawing-sheet grid on the 4px scale */
+    background-image: linear-gradient(var(--color-rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+    background-size: 100% 96px, 96px 100%;
+    background-blend-mode: normal;
+  }
+  #root { @apply mx-auto flex min-h-screen max-w-6xl flex-col border-x border-ink bg-paper; }
+  h1, h2 { font-family: var(--font-display); font-stretch: 118%; @apply font-bold leading-tight; }
+  h1 { @apply mb-4 text-4xl md:text-5xl; }
+  h2 { @apply mt-8 mb-3 text-xl; }
+  p { @apply mb-3 max-w-prose; }
+  a { @apply text-blueprint underline underline-offset-2; }
+  code { @apply font-mono text-[0.9em]; }
+  :focus-visible { outline: 3px solid var(--color-blueprint); outline-offset: 2px; }
+  input, select { @apply border border-ink bg-white px-3 py-2; }
+  button, .action { @apply cursor-pointer border border-ink bg-ink px-4 py-2 font-bold text-paper no-underline; }
+  button:hover, .action:hover { @apply bg-blueprint; }
+  button:disabled, input:disabled { @apply cursor-wait opacity-50; }
+}
+
+@layer components {
+  .skip { @apply absolute -left-[999px] bg-ink p-3 text-paper focus:left-2 focus:top-2 focus:z-10; }
+
+  .masthead { @apply flex flex-wrap items-stretch justify-between border-b-2 border-ink; }
+  .wordmark { font-family: var(--font-display); font-stretch: 125%; @apply flex items-center gap-2 px-5 py-4 text-lg font-extrabold text-ink no-underline; }
+  .wordmark::before { content: ""; @apply size-4 rounded-full border-4 border-mark; }
+  .masthead nav { @apply flex flex-wrap; }
+  .masthead nav a { @apply flex items-center border-l border-rule px-2.5 py-3 text-sm text-ink no-underline hover:bg-tint sm:px-4 sm:text-base; }
+  .masthead nav a[aria-current="page"] { @apply bg-ink text-paper; }
+  main { @apply flex-1; }
+  footer { @apply flex flex-wrap justify-between gap-2 border-t border-ink px-5 py-4 text-sm text-soft; }
+  footer p { @apply m-0; }
+  .page { @apply px-5 py-10 md:px-10; }
+  .small { @apply text-sm text-soft; }
+  .error { @apply border-l-4 border-mark bg-tint px-3 py-2; }
+
+  .start { @apply grid gap-x-10 gap-y-8 px-5 py-10 md:grid-cols-[1fr_1fr] md:px-10; }
+  .start h1 { @apply text-5xl lg:text-7xl; }
+  .intake { @apply flex flex-col border border-ink bg-paper p-5; }
+  .intake label { @apply mb-2 font-bold; }
+  .field-row { @apply flex flex-wrap gap-2; }
+  .field-row input { @apply min-w-0 flex-1; }
+  .or { @apply my-4 flex items-center gap-3 text-soft; }
+  .or::before, .or::after { content: ""; @apply flex-1 border-t border-rule; }
+  .intake .small { @apply mt-4; }
+  .busy { @apply m-0 font-bold text-blueprint; }
+  .sample { @apply md:col-span-2; }
+  .sample figcaption { @apply mt-2 text-sm text-soft; }
+
+  .sheet-code { @apply border border-ink bg-white; }
+  .row { @apply grid grid-cols-[3.5rem_minmax(0,1fr)] lg:grid-cols-[3.5rem_minmax(0,1.3fr)_minmax(0,1fr)]; }
+  .number { @apply border-r-2 border-mark/50 pr-3 text-right font-mono text-sm leading-7 text-soft select-none; }
+  .code { @apply px-3 text-sm leading-7 break-words whitespace-pre-wrap; }
+  .marked { @apply bg-tint; }
+  .gap { @apply col-span-full border-y border-dashed border-rule bg-paper px-3 text-xs text-soft; }
+  .notes { @apply col-start-2 px-3 py-1 lg:col-start-3 lg:border-l lg:border-rule; }
+  .note { @apply flex items-start gap-2 py-1 text-sm leading-6; animation: mark-in 240ms ease-out both; animation-delay: calc(min(var(--order), 24) * 70ms); }
+  .note p { @apply m-0 min-w-0 wrap-anywhere; }
+  .balloon { @apply grid size-6 shrink-0 place-items-center rounded-full border-2 border-mark bg-paper font-mono text-xs font-bold text-mark; }
+  .balloon.course { @apply border-blueprint text-blueprint; }
+  .balloon.completeness { @apply border-ink text-ink; }
+
+  .title-block { @apply grid border border-ink md:grid-cols-[1fr_auto]; }
+  .title-name { @apply min-w-0 p-5; }
+  .title-name h1 { @apply text-2xl break-words sm:text-4xl md:text-5xl; }
+  .title-name dl { @apply mb-4 flex flex-wrap border-y border-rule; }
+  .title-name dl div { @apply border-r border-rule px-4 py-2 first:pl-0 last:border-r-0; }
+  .title-name dt { @apply text-sm text-soft; }
+  .title-name dd { @apply font-mono text-2xl font-bold; }
+  .grade { @apply flex flex-col items-center gap-4 border-t border-ink p-5 md:border-t-0 md:border-l; }
+  .stamp { @apply m-0 flex -rotate-6 flex-col items-center border-4 border-double border-mark px-8 py-2 font-mono font-bold text-mark uppercase; }
+  .stamp .letter { font-family: var(--font-display); font-stretch: 125%; @apply text-7xl leading-none; }
+  .stamp.blank .letter { @apply text-2xl; }
+  .arithmetic { @apply text-sm; }
+  .arithmetic caption { @apply caption-bottom max-w-72 pt-2 text-left text-xs text-soft; }
+  .arithmetic th, .arithmetic td { @apply border-b border-rule py-1 pr-3 text-left; }
+  .arithmetic td { @apply font-mono; }
+  .arithmetic .total { @apply pr-0 text-right font-bold; }
+
+  .failures { @apply mt-6 border border-mark bg-tint p-4; }
+  .failures h2 { @apply mt-0; }
+  .filters { @apply mt-8 flex flex-wrap items-center justify-between gap-3; }
+  .filters [role="group"] { @apply flex flex-wrap; }
+  .quiet { @apply bg-paper font-normal text-ink hover:bg-tint; }
+  .filters .quiet { @apply -ml-px; }
+  .quiet[aria-pressed="true"] { @apply bg-ink font-bold text-paper; }
+  .empty { @apply mt-8 text-pass; }
+  .file h2 { @apply font-mono text-base break-all; font-family: var(--font-mono); font-stretch: normal; }
+  .finding-list li { @apply flex flex-wrap gap-x-4 border-t border-rule py-2; }
+  .finding-list p { @apply m-0 min-w-0 wrap-anywhere; }
+  .where { @apply w-20 font-mono text-sm text-mark; }
+
+  .rules > div { @apply grid gap-2 border-t border-rule py-4 md:grid-cols-[16rem_1fr]; }
+  .rules dt { @apply flex flex-col font-bold; }
+  .rules dt code { @apply text-sm font-normal text-soft; }
+  .rules blockquote { @apply mb-1 max-w-prose; }
+  .steps li { @apply grid gap-x-6 border-t border-rule py-4 md:grid-cols-[10rem_1fr]; counter-increment: step; }
+  .steps { counter-reset: step; }
+  .steps h2 { @apply m-0; }
+  .steps h2::before { content: counter(step) ". "; @apply text-mark; }
+  .command { @apply mb-3 overflow-x-auto border border-ink bg-white p-4 text-sm; }
+}
+
+@keyframes mark-in {
+  from { opacity: 0; transform: translateX(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note { animation: none !important; }
+}
