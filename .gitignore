@@ -13,3 +13,11 @@ reports/
 
 # Test cache
 .pytest_cache/
+
+# Editors
+.vscode/
+
+# Web app
+node_modules/
+web/dist/
+.vercel/

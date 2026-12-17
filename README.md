@@ -51,25 +51,21 @@ The tool will run locally from the command line. It will use Python's `ast` modu
 ## Project Files
 
 - [Requirements](docs/requirements.md) and [submission PDF](docs/requirements.pdf)
-- [Task backlog](docs/backlog.md)
-- [Version history](CHANGELOG.md)
-- Original [assignment](docs/references/Assignment_1_SCD_IMSCIENCES.pdf) and [proposal](docs/references/CodeInspector_Project_Proposal.pdf) in `docs/references/`
+- [Design](docs/design/web-app.md) and [build plan](docs/plans/build-plan.md)
+- [Task backlog](docs/backlog.md) and [version history](CHANGELOG.md)
+- Original [assignment](docs/references/Assignment_1_SCD_IMSCIENCES.pdf) and [proposal](docs/references/CodeInspector_Project_Proposal.pdf)
 
 ```text
 CodeInspector/
-|-- .gitignore
-|-- README.md
-|-- CHANGELOG.md
-|-- pyproject.toml
-|-- codeinspector/
+|-- codeinspector/   analysis engine and command line
 |-- tests/
-`-- docs/
-    |-- requirements.md
-    |-- requirements.pdf
-    |-- backlog.md
-    `-- references/
-        |-- Assignment_1_SCD_IMSCIENCES.pdf
-        `-- CodeInspector_Project_Proposal.pdf
+|   |-- engine/      engine and command line tests
+|   `-- service/     web service tests
+|-- docs/
+|   |-- design/      how the application is put together
+|   |-- plans/       build steps
+|   `-- references/  assignment and proposal
+`-- pyproject.toml
 ```
 
 ## Naming and Versions

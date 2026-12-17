@@ -1,12 +1,12 @@
 # CodeInspector Web App and Windows Client: Build Plan
 
-**Goal:** A website, a public API and `CodeInspector.exe` that check Python projects with one engine, submitted by 22 December 2026.
+**Goal:** A website, a public API and `CodeInspector.exe` that check Python projects with one engine.
 
 **Architecture:** `codeinspector/` is a pure Python engine with no network and no third-party imports. `service/` wraps it in FastAPI (served on Vercel through `api/index.py`) and stores reports in Supabase Postgres. `web/` is a React app. The `.exe` is the engine's command line, packed with PyInstaller.
 
 **Tech stack:** Python 3.11+, pytest, FastAPI, httpx, asyncpg, BeautifulSoup, PyInstaller, uv; React, TypeScript, Vite, Tailwind, Motion, Vitest, npm.
 
-**Spec:** `docs/design/2026-12-17-web-design.md`. Rule behaviour: `docs/requirements.md`.
+**Spec:** `docs/design/web-app.md`. Rule behaviour: `docs/requirements.md`.
 
 ## Rules for every task
 
@@ -81,7 +81,7 @@ Report dictionary, used by the CLI, API and website:
 
 ---
 
-## 18 December: engine (tag `v0.3.0`)
+## Stage 1: engine (tag `v0.3.0`)
 
 ### Task 1: Findings, rules and naming checks
 
@@ -178,7 +178,7 @@ Also: bad types, negative limits and unknown rule names are rejected; a disabled
 
 ---
 
-## 19 December: API, GitHub, scraping, Supabase (tag `v0.4.0`)
+## Stage 2: API, GitHub, scraping, Supabase (tag `v0.4.0`)
 
 ### Task 7: Safe ZIP checking and first API
 
@@ -226,7 +226,7 @@ Tables: `reports(id text primary key, payload jsonb, created_at timestamptz)`, `
 
 ---
 
-## 20 December: website (tag `v0.5.0`)
+## Stage 3: website (tag `v0.5.0`)
 
 Use the `frontend-design` skill before Task 11, and `animation-design` for the marks.
 
@@ -253,7 +253,7 @@ Use the `frontend-design` skill before Task 11, and `animation-design` for the m
 
 ---
 
-## 21 December: deploy, client, documents (tag `v1.0.0`)
+## Stage 4: deploy, client, documents (tag `v1.0.0`)
 
 ### Task 13: Deploy and the `.exe`
 
@@ -277,7 +277,7 @@ Use the `frontend-design` skill before Task 11, and `animation-design` for the m
 - [ ] ZIP with source, lockfiles, `.exe` and PDFs; no `.env`, `.venv` or `node_modules`. Unzip it elsewhere and run the tests and the `.exe`.
 - [ ] Commit `docs: prepare final submission`. Release `v1.0.0`.
 
-## 22 December: Abdul Samad
+## Submission (Abdul Samad)
 
 Record the video, make its link public, open it while signed out, and submit all three items together.
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Organized folders, added editor and line-ending settings, and a build plan.
+
 ## 0.2.0 - 17 December 2026
 
 First working code: the tool finds and parses Python files without running them.

@@ -1,6 +1,6 @@
 # CodeInspector: web app and Windows client
 
-17 December 2026. Submission deadline: 22 December 2026. Status: approved 17 December 2026.
+Status: approved.
 
 ## Intent
 A full application that checks how clean and complete a Python project is, built to meet every item in the teacher's submission instructions.
@@ -51,14 +51,8 @@ Concept: an inspector's marked-up drawing. The user's code is the page, and find
 - **Pages:** start a check, report, rules, how it works, download the client.
 - Keyboard access, visible focus, WCAG 2.2 AA, desktop and mobile.
 
-## Schedule
-- 18 Dec: all checks, settings, score, report.
-- 19 Dec: API, GitHub download, scraping, Supabase.
-- 20 Dec: website.
-- 21 Dec: deploy, `.exe`, requirements PDF.
-- 22 Dec: video, `work_distribution.pdf`, ZIP, submit.
-
-If time runs short, cut in this order: HTML export, duplicate detection, the rules page. No teacher item is cut.
+## Priority
+If something has to be cut, cut in this order: HTML export, duplicate detection, the rules page. No teacher item is cut.
 
 ## What Abdul Samad does
 - Create the Supabase project and connect Vercel.
