@@ -1,0 +1,7 @@
+# Copy to codeinspector.toml in the project being checked.
+max_line_length = 79
+max_doc_length = 72
+max_function_lines = 20
+max_depth = 2
+max_parameters = 2
+disabled = []
