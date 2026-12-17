@@ -1,6 +1,6 @@
 # CodeInspector: web app and Windows client
 
-17 December 2026. Submission deadline: 22 December 2026. Status: waiting for approval.
+17 December 2026. Submission deadline: 22 December 2026. Status: approved 17 December 2026.
 
 ## Intent
 A full application that checks how clean and complete a Python project is, built to meet every item in the teacher's submission instructions.
