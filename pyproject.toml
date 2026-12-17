@@ -3,11 +3,22 @@ name = "codeinspector"
 version = "0.3.0"
 description = "A clean code evaluator for student Python projects."
 requires-python = ">=3.11"
-dependencies = []
+# Used by the web service only; the engine needs just the standard library.
+dependencies = [
+    "asyncpg",
+    "beautifulsoup4",
+    "fastapi",
+    "httpx",
+    "python-multipart",
+]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pyinstaller", "pytest", "uvicorn"]
+
+[tool.vercel]
+entrypoint = "service.app:app"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+filterwarnings = ["ignore:Using `httpx` with"]
