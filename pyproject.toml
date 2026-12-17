@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pyinstaller", "pytest", "uvicorn"]
+dev = ["markdown", "pyinstaller", "pytest", "uvicorn"]
 
 [tool.vercel]
 entrypoint = "service.app:app"

@@ -29,3 +29,6 @@ public/
 
 # Built client
 release/
+
+# Submission bundle
+submission/
