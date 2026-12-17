@@ -1,6 +1,6 @@
 # CodeInspector - Project Requirements
 
-19 October 2026 | Document revision 0.1.1
+17 December 2026 | Document revision 0.2.0
 
 Software Construction and Development, IMSciences
 
@@ -34,16 +34,33 @@ Sir Umer suggested researching PEP 8 when reviewing the idea. The project will u
 6. Identify missing README/test files and empty functions. Recognize common README formats and test_*.py or *_test.py files.
 7. Produce a readable report with the rule, file, line where relevant, and a suggestion. Separate PEP 8, course, and completeness findings. Clearly report files that could not be checked.
 8. Allow supported checks to be disabled and thresholds changed through a settings file. Reject invalid settings clearly.
-9. Later, add unused-import and duplicate-function checks, report export, and scores with an explained calculation. Disabled checks must not reduce scores.
+9. Report unused imports and duplicate functions, export reports as JSON and HTML, and score each kind of finding with the calculation shown. Disabled checks must not reduce scores.
 10. After the core works, research AI-use detection. Evaluate false positives before including it; any result must be labelled experimental rather than proof of authorship.
 
-The first interface will be a local command-line tool. AST will handle structure; source text and tokens will support formatting checks.
+AST handles structure; source text and tokens support formatting checks.
+
+## Ways to Use It
+
+- **Command line:** `python -m codeinspector <folder>`, with `--json`, `--html` and `--share`.
+- **Windows client:** `CodeInspector.exe` runs the same checks without Python installed and works offline. A double click asks for the folder. `--share` uploads the report, never the source code.
+- **Website:** accepts a public GitHub repository link or a ZIP file and shows each problem beside its line.
+- **API:** the website and client use it. It checks projects, stores reports and returns them by a link.
+
+## Web Service Requirements
+
+- Scrape the matching PEP 8 sections from peps.python.org, with a copy shipped as a fallback.
+- Download repositories and pages asynchronously.
+- Accept only github.com links. Limit uploads and downloads to 4 MB, unpacked files to 20 MB and 500 files, and each visitor to 20 checks an hour. Refuse unsafe paths in ZIP files.
+- Store reports in Supabase Postgres. Files with findings are saved with a web report, and anyone with its link can read them; the upload page says so.
+- Keep database secrets in environment variables, never in Git or the Windows client.
+- Manage packages with `pyproject.toml` and `uv.lock` (Python) and `npm` (website).
+- Meet WCAG 2.2 AA basics: keyboard access, visible focus, contrast and reduced motion.
 
 For course checks, initial configurable limits are 20 physical lines per function, nesting depth 2 including the function body, and 2 explicit parameters excluding self/cls. The 20-line limit is my project choice, not a number specified in the slides. Nested functions will be checked separately.
 
 ## Quality Requirements
 
-- Keep analysis local and leave the input files unchanged.
+- Keep command line analysis local and leave the input files unchanged.
 - Use separate, focused functions for reading files, checking rules, and reporting.
 - Give understandable errors and consistent results for the same input/settings.
 - Target Python 3.11 or newer initially and avoid machine-specific paths.
@@ -58,7 +75,7 @@ I own all tasks. The current task list is in docs/backlog.md. A task is done whe
 
 ## Assumptions and Limits
 
-The tool is intended for small, readable Python student projects. Syntax support depends on the Python interpreter used. A web interface, database, and cross-team plagiarism detection are outside the initial scope.
+The tool is intended for small, readable Python student projects. Syntax support depends on the Python interpreter used. User accounts, private repositories, other languages and cross-team plagiarism detection are outside the scope.
 
 Static checks cannot prove correct logic, meaningful names, or good design. Test files do not prove coverage. Dynamic Python behavior may cause missed findings or false positives. A score only summarizes the checks performed; incomplete scans must be marked clearly.
 
@@ -66,7 +83,7 @@ PEP 8 does not ban every short name or set limits on function size and argument 
 
 ## Repository and Submission
 
-Use the naming and version conventions in README.md. Keep actual work in meaningful commits and tag significant milestones instead of saving duplicate versions. v0.1.0 marks the planning baseline; the application is not implemented yet.
+Use the naming and version conventions in README.md. Keep actual work in meaningful commits and tag significant milestones instead of saving duplicate versions. v0.1.0 marks the planning baseline; CHANGELOG.md records the releases since.
 
 Update this file and docs/requirements.pdf together as requirements change. Review the work before submitting the public repository URL and the exact committed PDF. Keep the backlog and development history current throughout the semester.
 
