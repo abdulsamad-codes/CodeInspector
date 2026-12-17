@@ -12,35 +12,49 @@ def token_problems(source):
     reader = io.StringIO(source).readline
     found, brackets, previous = [], [], None
     for token in tokenize.generate_tokens(reader):
-        if token.type == tokenize.INDENT:
-            found += _indent_problem(token)
-        if token.type == tokenize.OP:
-            found += _spacing_problem(token, (previous, brackets))
-            _track(token.string, brackets)
+        found += _problems_at(token, (previous, brackets))
         previous = token
+    return found
+
+
+def _problems_at(token, context):
+    found = []
+    if token.type == tokenize.INDENT:
+        found = _indent_problem(token)
+    elif token.type == tokenize.OP:
+        found = _spacing_problem(token, context)
+        _track(token.string, context[1])
     return found
 
 
 def _indent_problem(token):
     indent = token.string
-    if "\t" not in indent and len(indent) % 4 == 0:
-        return []
-    message = "Indentation is not a multiple of four spaces."
-    hint = "Indent each level with four spaces."
-    return [("indent-width", token.start[0], message, hint)]
+    found = []
+    if "\t" in indent or len(indent) % 4:
+        message = "Indentation is not a multiple of four spaces."
+        hint = "Indent each level with four spaces."
+        found = [("indent-width", token.start[0], message, hint)]
+    return found
 
 
 def _spacing_problem(token, context):
     previous, brackets = context
     in_slice = token.string == ":" and brackets[-1:] == ["["]
-    if token.string not in CLOSERS or in_slice or previous is None:
-        return []
-    same_line = previous.end[0] == token.start[0]
-    if not same_line or previous.end[1] == token.start[1]:
-        return []
-    message = f"Space before '{token.string}'."
-    hint = "Remove the space."
-    return [("space-before-punctuation", token.start[0], message, hint)]
+    found = []
+    is_closer = token.string in CLOSERS and not in_slice
+    if is_closer and _is_spaced(previous, token):
+        message = f"Space before '{token.string}'."
+        hint = "Remove the space."
+        found = [("space-before-punctuation", token.start[0], message, hint)]
+    return found
+
+
+def _is_spaced(previous, token):
+    return (
+        previous is not None
+        and previous.end[0] == token.start[0]
+        and previous.end[1] != token.start[1]
+    )
 
 
 def _track(text, brackets):

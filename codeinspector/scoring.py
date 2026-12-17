@@ -14,25 +14,33 @@ def category_score(penalty, lines):
 
 def grade_for(score):
     """Return the letter for a score, or None without a score."""
-    if score is None:
-        return None
-    return next(letter for limit, letter in GRADES if score >= limit)
+    reached = (
+        letter
+        for limit, letter in GRADES
+        if score is not None and score >= limit
+    )
+    return next(reached, None)
 
 
 def score_report(findings, context):
     """Score each category that has at least one enabled rule."""
-    lines, disabled = context
-    scores = {}
-    for category in CATEGORIES:
-        scores[category] = None
-        if lines is not None and _is_enabled(category, disabled):
-            points = _penalty(findings, category)
-            score = category_score(points, lines)
-            entry = {"score": score, "penalty": points, "lines": lines}
-            scores[category] = entry
+    scores = {
+        category: _entry(findings, (category, context))
+        for category in CATEGORIES
+    }
     values = [entry["score"] for entry in scores.values() if entry]
     overall = round(sum(values) / len(values)) if values else None
     return {**scores, "overall": overall}
+
+
+def _entry(findings, scope):
+    category, (lines, disabled) = scope
+    entry = None
+    if lines is not None and _is_enabled(category, disabled):
+        points = _penalty(findings, category)
+        score = category_score(points, lines)
+        entry = {"score": score, "penalty": points, "lines": lines}
+    return entry
 
 
 def _is_enabled(category, disabled):

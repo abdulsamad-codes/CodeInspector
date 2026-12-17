@@ -1,12 +1,31 @@
+import json
+
 from codeinspector.__main__ import main
 
 
-def test_prints_found_files_relative_to_the_folder(tmp_path, capsys):
+def test_prints_the_report(tmp_path, capsys):
     (tmp_path / "pkg").mkdir()
-    (tmp_path / "pkg" / "app.py").write_text("", encoding="utf-8")
+    (tmp_path / "pkg" / "app.py").write_text("x = 1 \n", encoding="utf-8")
 
     assert main([str(tmp_path)]) == 0
-    assert capsys.readouterr().out == "pkg/app.py\n"
+    assert "pkg/app.py:1  trailing-space" in capsys.readouterr().out
+
+
+def test_saves_json_and_html(tmp_path, capsys):
+    saved = tmp_path / "out.json"
+    page = tmp_path / "out.html"
+
+    main([str(tmp_path), "--json", str(saved), "--html", str(page)])
+
+    assert json.loads(saved.read_text("utf-8"))["version"] == 1
+    assert page.read_text("utf-8").startswith("<!DOCTYPE html>")
+
+
+def test_reports_bad_settings(tmp_path, capsys):
+    (tmp_path / "codeinspector.toml").write_text("nope = 1", "utf-8")
+
+    assert main([str(tmp_path)]) == 2
+    assert "Unknown setting" in capsys.readouterr().err
 
 
 def test_reports_an_invalid_folder(tmp_path, capsys):
@@ -30,6 +49,4 @@ def test_reports_files_that_cannot_be_parsed(tmp_path, capsys):
 
     assert main([str(tmp_path)]) == 0
 
-    captured = capsys.readouterr()
-    assert captured.out == "bad.py\ngood.py\n"
-    assert captured.err.startswith("bad.py:1: Syntax error: ")
+    assert "bad.py:1  Syntax error: " in capsys.readouterr().out

@@ -9,12 +9,12 @@ IMPORTS = (ast.Import, ast.ImportFrom)
 
 def check(project, settings):
     """Return an unused-import finding for each unused name."""
-    found = []
-    for file in project.parsed:
-        if file.path.name != "__init__.py":
-            path = project.name_of(file.path)
-            found += _unused_in(path, file.tree)
-    return found
+    return [
+        finding
+        for file in project.parsed
+        if file.path.name != "__init__.py"
+        for finding in _unused_in(project.name_of(file.path), file.tree)
+    ]
 
 
 def _unused_in(path, tree):
@@ -33,12 +33,13 @@ def _unused_in(path, tree):
 
 
 def _imported(tree):
-    """Yield each bound name; 'import x as x' is a re-export."""
-    for node in filter(_is_checked_import, ast.walk(tree)):
-        for alias in node.names:
-            if alias.name != "*" and alias.asname != alias.name:
-                name = alias.asname or alias.name.split(".")[0]
-                yield name, node.lineno
+    """List each bound name; 'import x as x' is a re-export."""
+    return [
+        (alias.asname or alias.name.split(".")[0], node.lineno)
+        for node in filter(_is_checked_import, ast.walk(tree))
+        for alias in node.names
+        if alias.name != "*" and alias.asname != alias.name
+    ]
 
 
 def _is_checked_import(node):
@@ -54,17 +55,19 @@ def _used_names(tree):
 
 
 def _quoted_annotations(tree):
-    for node in ast.walk(tree):
-        for field_name in ("annotation", "returns"):
-            annotation = getattr(node, field_name, None)
-            if isinstance(annotation, ast.AST):
-                yield from _strings_in(annotation)
+    return [
+        text
+        for node in ast.walk(tree)
+        for field_name in ("annotation", "returns")
+        for text in _strings_in(getattr(node, field_name, None))
+    ]
 
 
 def _strings_in(node):
+    children = ast.walk(node) if isinstance(node, ast.AST) else []
     return [
         child.value
-        for child in ast.walk(node)
+        for child in children
         if isinstance(child, ast.Constant) and isinstance(child.value, str)
     ]
 
@@ -78,9 +81,10 @@ def _names_in(text):
 
 
 def _exported(tree):
-    names = set()
-    for node in tree.body:
-        targets = getattr(node, "targets", [getattr(node, "target", None)])
-        if any(getattr(t, "id", None) == "__all__" for t in targets):
-            names.update(_strings_in(node.value))
-    return names
+    exports = [node for node in tree.body if _sets_all(node)]
+    return {name for node in exports for name in _strings_in(node.value)}
+
+
+def _sets_all(node):
+    targets = getattr(node, "targets", [getattr(node, "target", None)])
+    return any(getattr(t, "id", None) == "__all__" for t in targets)

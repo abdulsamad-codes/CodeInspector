@@ -19,7 +19,8 @@ def found_names(root):
 
 
 def test_finds_nested_python_files_in_sorted_order(tmp_path):
-    make_files(tmp_path, "zebra.py", "pkg/sub/deep.py", "pkg/alpha.py", "UPPER.PY")
+    names = ("zebra.py", "pkg/sub/deep.py", "pkg/alpha.py", "UPPER.PY")
+    make_files(tmp_path, *names)
 
     assert found_names(tmp_path) == [
         "UPPER.PY",
@@ -40,7 +41,8 @@ def test_ignores_non_python_files(tmp_path):
     [".git", ".venv", "venv", "__pycache__", "build", "dist", "demo.egg-info"],
 )
 def test_skips_excluded_folders(tmp_path, folder):
-    make_files(tmp_path, "main.py", f"{folder}/hidden.py", f"pkg/{folder}/x.py")
+    hidden = (f"{folder}/hidden.py", f"pkg/{folder}/x.py")
+    make_files(tmp_path, "main.py", *hidden)
 
     assert found_names(tmp_path) == ["main.py"]
 

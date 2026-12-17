@@ -43,18 +43,19 @@ def _is_test(name):
 
 def _is_empty(function):
     marks = [ast.unparse(d) for d in function.decorator_list]
-    if any("abstract" in m or "overload" in m for m in marks):
-        return False
+    is_contract = any("abstract" in m or "overload" in m for m in marks)
     body = body_without_docstring(function)
-    return all(_does_nothing(statement) for statement in body)
+    return not is_contract and all(_does_nothing(s) for s in body)
 
 
 def _does_nothing(statement):
-    if isinstance(statement, ast.Pass):
-        return True
     value = getattr(statement, "value", None)
-    is_constant = isinstance(value, ast.Constant) and value.value is ...
-    return isinstance(statement, ast.Expr) and is_constant
+    is_ellipsis = (
+        isinstance(statement, ast.Expr)
+        and isinstance(value, ast.Constant)
+        and value.value is ...
+    )
+    return isinstance(statement, ast.Pass) or is_ellipsis
 
 
 def _empty(path, function):

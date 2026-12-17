@@ -2,24 +2,27 @@
 
 import ast
 
-from codeinspector.checks.nodes import functions_in, own_nodes
-from codeinspector.findings import Finding
+from codeinspector.checks.nodes import SCOPES, functions_in, own_nodes
+from codeinspector.findings import findings_in
 
 BLOCK_FIELDS = ("body", "orelse", "finalbody", "handlers", "cases")
 
 
 def check(project, settings):
     """Return the course rule findings for every file."""
-    found = []
-    for file in project.parsed:
-        problems = _loop_control(file.tree)
-        for function in functions_in(file.tree):
-            problems += _function_problems(function, settings)
-        path = project.name_of(file.path)
-        found += [
-            Finding(rule, path, line, message, hint)
-            for rule, line, message, hint in problems
-        ]
+    return [
+        finding
+        for file in project.parsed
+        for finding in findings_in(
+            project.name_of(file.path), _file_problems(file.tree, settings)
+        )
+    ]
+
+
+def _file_problems(tree, settings):
+    found = _loop_control(tree)
+    for function in functions_in(tree):
+        found += _function_problems(function, settings)
     return found
 
 
@@ -45,26 +48,28 @@ def _function_problems(function, settings):
 
 def _length(function, settings):
     size = function.end_lineno - function.lineno + 1
-    if size <= settings.max_function_lines:
-        return []
-    message = (
-        f"Function '{function.name}' has {size} lines "
-        f"(limit {settings.max_function_lines})."
-    )
-    hint = "Move a part into its own function."
-    return [("function-length", function.lineno, message, hint)]
+    found = []
+    if size > settings.max_function_lines:
+        message = (
+            f"Function '{function.name}' has {size} lines "
+            f"(limit {settings.max_function_lines})."
+        )
+        hint = "Move a part into its own function."
+        found = [("function-length", function.lineno, message, hint)]
+    return found
 
 
 def _depth(function, settings):
     depth = nesting_depth(function)
-    if depth <= settings.max_depth:
-        return []
-    message = (
-        f"Function '{function.name}' nests {depth} levels "
-        f"(limit {settings.max_depth})."
-    )
-    hint = "Extract the inner block or return early."
-    return [("nesting-depth", function.lineno, message, hint)]
+    found = []
+    if depth > settings.max_depth:
+        message = (
+            f"Function '{function.name}' nests {depth} levels "
+            f"(limit {settings.max_depth})."
+        )
+        hint = "Extract the inner block or return early."
+        found = [("nesting-depth", function.lineno, message, hint)]
+    return found
 
 
 def nesting_depth(function):
@@ -74,33 +79,39 @@ def nesting_depth(function):
     while pending:
         node, depth = pending.pop()
         deepest = max(deepest, depth)
-        if not isinstance(node, (ast.FunctionDef, ast.ClassDef)):
-            pending += _children(node, depth)
+        pending += _children(node, depth)
     return deepest
 
 
 def _children(node, depth):
-    found = []
-    for name in BLOCK_FIELDS:
-        block = getattr(node, name, [])
-        step = 0 if _is_elif(node, block, name) else 1
-        for child in block:
-            found += _placed(child, depth + step)
-    return found
+    """Statements inside node's blocks; nested scopes count alone."""
+    fields = () if isinstance(node, SCOPES) else BLOCK_FIELDS
+    return [
+        placed
+        for name in fields
+        for child in getattr(node, name, [])
+        for placed in _placed(child, depth + _step(node, name))
+    ]
+
+
+def _step(node, name):
+    """An elif stays on the level of its if."""
+    block = getattr(node, name)
+    is_elif = (
+        name == "orelse"
+        and isinstance(node, ast.If)
+        and len(block) == 1
+        and isinstance(block[0], ast.If)
+        and block[0].col_offset == node.col_offset
+    )
+    return 0 if is_elif else 1
 
 
 def _placed(child, depth):
     """Except and case clauses hold statements at their own level."""
-    if isinstance(child, (ast.ExceptHandler, ast.match_case)):
-        return [(statement, depth) for statement in child.body]
-    return [(child, depth)]
-
-
-def _is_elif(node, block, name):
-    if name != "orelse" or not isinstance(node, ast.If) or len(block) != 1:
-        return False
-    child = block[0]
-    return isinstance(child, ast.If) and child.col_offset == node.col_offset
+    holds = isinstance(child, (ast.ExceptHandler, ast.match_case))
+    statements = child.body if holds else [child]
+    return [(statement, depth) for statement in statements]
 
 
 def _parameters(function, settings):
@@ -109,43 +120,52 @@ def _parameters(function, settings):
     listed += [a for a in (arguments.vararg, arguments.kwarg) if a]
     if listed and listed[0].arg in ("self", "cls"):
         listed = listed[1:]
-    if len(listed) <= settings.max_parameters:
-        return []
-    message = (
-        f"Function '{function.name}' takes {len(listed)} parameters "
-        f"(limit {settings.max_parameters})."
-    )
-    hint = "Group related values into one object."
-    return [("parameter-count", function.lineno, message, hint)]
+    found = []
+    if len(listed) > settings.max_parameters:
+        message = (
+            f"Function '{function.name}' takes {len(listed)} parameters "
+            f"(limit {settings.max_parameters})."
+        )
+        hint = "Group related values into one object."
+        found = [("parameter-count", function.lineno, message, hint)]
+    return found
 
 
 def _returns(function):
     count = sum(isinstance(n, ast.Return) for n in own_nodes(function))
-    if count <= 1:
-        return []
-    message = f"Function '{function.name}' has {count} return statements."
-    hint = "Store the result and return it once."
-    return [("multiple-returns", function.lineno, message, hint)]
+    found = []
+    if count > 1:
+        message = f"Function '{function.name}' has {count} return statements."
+        hint = "Store the result and return it once."
+        found = [("multiple-returns", function.lineno, message, hint)]
+    return found
 
 
 def _recursion(function):
     nodes = list(own_nodes(function))
     tails = {n.value for n in nodes if isinstance(n, ast.Return)}
-    found = []
-    for node in nodes:
-        if isinstance(node, ast.Call) and _calls_itself(node, function.name):
-            kind = "a tail call" if node in tails else "recursion"
-            message = f"Function '{function.name}' calls itself ({kind})."
-            hint = "Use a loop instead; Python keeps every call."
-            found.append(("recursion", node.lineno, message, hint))
-    return found
+    return [
+        _self_call(function.name, (node, node in tails))
+        for node in nodes
+        if isinstance(node, ast.Call) and _calls_itself(node, function.name)
+    ]
+
+
+def _self_call(name, call):
+    node, is_tail = call
+    kind = "a tail call" if is_tail else "recursion"
+    message = f"Function '{name}' calls itself ({kind})."
+    hint = "Use a loop instead; Python keeps every call."
+    return "recursion", node.lineno, message, hint
 
 
 def _calls_itself(call, name):
     target = call.func
-    if isinstance(target, ast.Name):
-        return target.id == name
-    if not isinstance(target, ast.Attribute) or target.attr != name:
-        return False
-    owner = target.value
-    return isinstance(owner, ast.Name) and owner.id in ("self", "cls")
+    is_plain = isinstance(target, ast.Name) and target.id == name
+    is_method = (
+        isinstance(target, ast.Attribute)
+        and target.attr == name
+        and isinstance(target.value, ast.Name)
+        and target.value.id in ("self", "cls")
+    )
+    return is_plain or is_method

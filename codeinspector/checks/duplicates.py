@@ -10,22 +10,29 @@ MINIMUM_STATEMENTS = 3
 
 def check(project, settings):
     """Report each later copy of a function body."""
-    first_seen, found = {}, []
-    for path, function in _candidates(project):
-        key = _shape(function)
-        original = first_seen.setdefault(key, (path, function))
-        if original[1] is not function:
-            found.append(_duplicate((path, function), original))
-    return found
+    first_seen = {}
+    pairs = [
+        (copy, first_seen.setdefault(_shape(copy[1]), copy))
+        for copy in _candidates(project)
+    ]
+    return [
+        _duplicate(copy, original)
+        for copy, original in pairs
+        if original[1] is not copy[1]
+    ]
 
 
 def _candidates(project):
-    for file in project.parsed:
-        path = project.name_of(file.path)
-        ordered = sorted(functions_in(file.tree), key=lambda f: f.lineno)
-        for function in ordered:
-            if len(body_without_docstring(function)) >= MINIMUM_STATEMENTS:
-                yield path, function
+    return [
+        (project.name_of(file.path), function)
+        for file in project.parsed
+        for function in sorted(functions_in(file.tree), key=_line_of)
+        if len(body_without_docstring(function)) >= MINIMUM_STATEMENTS
+    ]
+
+
+def _line_of(function):
+    return function.lineno
 
 
 def _shape(function):

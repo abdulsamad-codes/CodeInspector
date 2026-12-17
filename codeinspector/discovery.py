@@ -15,7 +15,7 @@ class InvalidFolderError(Exception):
 
 @dataclass
 class DiscoveryResult:
-    """The Python files found, and the folders that could not be read."""
+    """Python files found and folders that could not be read."""
 
     files: list[Path] = field(default_factory=list)
     unreadable: list[Path] = field(default_factory=list)
@@ -68,4 +68,5 @@ def _is_link(entry):
 
 
 def _is_excluded(folder_name):
-    return folder_name in SKIPPED_FOLDERS or folder_name.endswith(SKIPPED_SUFFIX)
+    is_listed = folder_name in SKIPPED_FOLDERS
+    return is_listed or folder_name.endswith(SKIPPED_SUFFIX)

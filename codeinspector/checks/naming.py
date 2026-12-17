@@ -41,13 +41,15 @@ def _check_modules(project):
 
 def _check_file(path, tree):
     constants = _constant_targets(tree)
-    found = []
-    for node in ast.walk(tree):
-        problem = _problem_with(node, constants)
-        if problem:
-            rule, message, hint = problem
-            found.append(Finding(rule, path, node.lineno, message, hint))
-    return found
+    problems = [
+        (node.lineno if hasattr(node, "lineno") else None, problem)
+        for node in ast.walk(tree)
+        if (problem := _problem_with(node, constants))
+    ]
+    return [
+        Finding(rule, path, line, message, hint)
+        for line, (rule, message, hint) in problems
+    ]
 
 
 def _constant_targets(tree):
@@ -62,37 +64,35 @@ def _constant_targets(tree):
 
 
 def _problem_with(node, constants):
+    problem = None
     if isinstance(node, FUNCTIONS):
-        return _function_problem(node.name)
-    if isinstance(node, ast.ClassDef):
-        return _class_problem(node.name)
-    if isinstance(node, ast.arg):
-        return _mixed("argument-name", node.arg)
-    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+        problem = _function_problem(node.name)
+    elif isinstance(node, ast.ClassDef):
+        problem = _class_problem(node.name)
+    elif isinstance(node, ast.arg):
+        problem = _mixed("argument-name", node.arg)
+    elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
         rule = "constant-name" if node in constants else "variable-name"
-        return _mixed(rule, node.id)
-    return None
+        problem = _mixed(rule, node.id)
+    return problem
 
 
 def _function_problem(name):
     is_special = name.startswith("__") and name.endswith("__")
-    if name == name.lower() or is_special or name in FRAMEWORK_NAMES:
-        return None
+    is_fine = name == name.lower() or is_special or name in FRAMEWORK_NAMES
     message = f"Function name '{name}' is not snake_case."
-    return "function-name", message, SNAKE_HINT
+    return None if is_fine else ("function-name", message, SNAKE_HINT)
 
 
 def _class_problem(name):
-    if CAP_WORDS.match(name):
-        return None
     message = f"Class name '{name}' is not CapWords."
-    return "class-name", message, "Start each word with a capital letter."
+    hint = "Start each word with a capital letter."
+    return None if CAP_WORDS.match(name) else ("class-name", message, hint)
 
 
 def _mixed(rule, name):
-    if not MIXED_CASE.match(name):
-        return None
     hint = SNAKE_HINT
     if rule == "constant-name":
         hint = "Write constants in UPPER_SNAKE_CASE."
-    return rule, f"Name '{name}' uses mixed case.", hint
+    problem = rule, f"Name '{name}' uses mixed case.", hint
+    return problem if MIXED_CASE.match(name) else None

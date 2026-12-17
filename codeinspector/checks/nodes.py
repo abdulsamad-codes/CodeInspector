@@ -17,8 +17,11 @@ def own_nodes(function):
     while pending:
         node = pending.pop()
         yield node
-        if not isinstance(node, SCOPES):
-            pending += ast.iter_child_nodes(node)
+        pending += _inner_nodes(node)
+
+
+def _inner_nodes(node):
+    return [] if isinstance(node, SCOPES) else ast.iter_child_nodes(node)
 
 
 def body_without_docstring(node):
@@ -29,10 +32,14 @@ def body_without_docstring(node):
 
 def docstring_lines(tree):
     """Return the line numbers covered by docstrings."""
+    return {
+        line
+        for node in ast.walk(tree)
+        if _has_docstring(node)
+        for line in range(node.body[0].lineno, node.body[0].end_lineno + 1)
+    }
+
+
+def _has_docstring(node):
     owners = (ast.Module, ast.ClassDef, *FUNCTIONS)
-    lines = set()
-    for node in ast.walk(tree):
-        if isinstance(node, owners) and ast.get_docstring(node) is not None:
-            first = node.body[0]
-            lines.update(range(first.lineno, first.end_lineno + 1))
-    return lines
+    return isinstance(node, owners) and ast.get_docstring(node) is not None

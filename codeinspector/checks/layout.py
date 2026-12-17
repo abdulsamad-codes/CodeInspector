@@ -14,17 +14,32 @@ def line_problems(file, settings):
     found = []
     for number, line in enumerate(file.source.split("\n"), start=1):
         is_doc = number in documented or line.lstrip().startswith("#")
-        limit = settings.max_line_length
-        rule = "line-length"
-        if is_doc:
-            limit, rule = settings.max_doc_length, "doc-length"
-        if len(line) > limit and not _is_link_only(line):
-            message = f"Line has {len(line)} characters (limit {limit})."
-            found.append((rule, number, message, "Wrap the line."))
-        if line != line.rstrip(" \t"):
-            message = "Line ends with spaces."
-            hint = "Delete the trailing spaces."
-            found.append(("trailing-space", number, message, hint))
+        found += _long_line((number, line), _limit_for(is_doc, settings))
+        found += _trailing_space((number, line))
+    return found
+
+
+def _limit_for(is_doc, settings):
+    code = ("line-length", settings.max_line_length)
+    return ("doc-length", settings.max_doc_length) if is_doc else code
+
+
+def _long_line(numbered, rule_limit):
+    number, line = numbered
+    rule, limit = rule_limit
+    found = []
+    if len(line) > limit and not _is_link_only(line):
+        message = f"Line has {len(line)} characters (limit {limit})."
+        found = [(rule, number, message, "Wrap the line.")]
+    return found
+
+
+def _trailing_space(numbered):
+    number, line = numbered
+    found = []
+    if line != line.rstrip(" \t"):
+        hint = "Delete the trailing spaces."
+        found = [("trailing-space", number, "Line ends with spaces.", hint)]
     return found
 
 
@@ -36,30 +51,33 @@ def _is_link_only(line):
 def statement_problems(file):
     """Return blank line and import problems."""
     lines = file.source.split("\n")
-    found = _import_position(file.tree)
+    found = _import_position(file.tree) + _joined_imports(file.tree)
     for node, wanted in _spaced_definitions(file.tree):
         found += _blank_lines(lines, (node, wanted))
-    for node in ast.walk(file.tree):
-        if isinstance(node, ast.Import) and len(node.names) > 1:
-            message = "Several modules imported on one line."
-            hint = "Write one import per line."
-            found.append(("one-import-per-line", node.lineno, message, hint))
     return found
 
 
+def _joined_imports(tree):
+    message = "Several modules imported on one line."
+    hint = "Write one import per line."
+    return [
+        ("one-import-per-line", node.lineno, message, hint)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import) and len(node.names) > 1
+    ]
+
+
 def _spaced_definitions(tree):
-    """Yield definitions with the blank lines each needs above it."""
-    for node in tree.body:
-        if isinstance(node, DEFINITIONS):
-            yield node, 2
-        if isinstance(node, ast.ClassDef):
-            yield from _methods_after_first(node)
-
-
-def _methods_after_first(node):
-    for child in node.body[1:]:
-        if isinstance(child, DEFINITIONS):
-            yield child, 1
+    """List definitions with the blank lines each needs above it."""
+    top = [(n, 2) for n in tree.body if isinstance(n, DEFINITIONS)]
+    methods = [
+        (child, 1)
+        for node in tree.body
+        if isinstance(node, ast.ClassDef)
+        for child in node.body[1:]
+        if isinstance(child, DEFINITIONS)
+    ]
+    return top + methods
 
 
 def _blank_lines(lines, spaced):
@@ -71,29 +89,33 @@ def _blank_lines(lines, spaced):
     blanks = 0
     while index >= 0 and not lines[index].strip():
         index, blanks = index - 1, blanks + 1
-    if index < 0 or blanks >= wanted:
-        return []
-    message = f"Expected {wanted} blank line(s) before '{node.name}'."
-    hint = "Add blank lines above the definition."
-    return [("blank-lines", node.lineno, message, hint)]
-
-
-def _import_position(tree):
-    found, code_seen = [], False
-    for node in tree.body:
-        is_import = isinstance(node, (ast.Import, ast.ImportFrom))
-        if is_import and code_seen:
-            message = "Import is not at the top of the file."
-            hint = "Move imports above the other code."
-            found.append(("import-position", node.lineno, message, hint))
-        code_seen = code_seen or not _may_precede_imports(node)
+    found = []
+    if index >= 0 and blanks < wanted:
+        message = f"Expected {wanted} blank line(s) before '{node.name}'."
+        hint = "Add blank lines above the definition."
+        found = [("blank-lines", node.lineno, message, hint)]
     return found
 
 
+def _import_position(tree):
+    body = tree.body
+    code_starts = (
+        index
+        for index, node in enumerate(body)
+        if not _may_precede_imports(node)
+    )
+    message = "Import is not at the top of the file."
+    hint = "Move imports above the other code."
+    return [
+        ("import-position", node.lineno, message, hint)
+        for node in body[next(code_starts, len(body)):]
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+    ]
+
+
 def _may_precede_imports(node):
-    if isinstance(node, BEFORE_IMPORTS):
-        return True
     targets = getattr(node, "targets", [])
-    return any(
+    sets_dunder = any(
         isinstance(t, ast.Name) and t.id.startswith("__") for t in targets
     )
+    return isinstance(node, BEFORE_IMPORTS) or sets_dunder

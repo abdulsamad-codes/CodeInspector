@@ -44,7 +44,13 @@ def test_reports_a_syntax_error_and_parses_the_other_files(tmp_path):
         b"x = 1\x00\n",
         b"x = " + b"-" * 100_000 + b"1\n",
     ],
-    ids=["bad-bytes", "bad-bytes-later", "unknown-encoding", "null-byte", "too-deeply-nested"],
+    ids=[
+        "bad-bytes",
+        "bad-bytes-later",
+        "unknown-encoding",
+        "null-byte",
+        "too-deeply-nested",
+    ],
 )
 def test_reports_content_that_cannot_be_parsed(tmp_path, content):
     bad = write(tmp_path, "bad.py", content)

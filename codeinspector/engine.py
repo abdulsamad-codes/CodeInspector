@@ -25,9 +25,7 @@ def analyze(root, settings=None):
     project = load_project(root)
     settings = settings or load_settings(project.root)
     findings = _run_checks(project, settings)
-    lines = None
-    if project.parsed:
-        lines = sum(len(f.source.splitlines()) for f in project.parsed)
+    lines = _count_lines(project)
     scores = score_report(findings, (lines, settings.disabled))
     return {
         "version": REPORT_VERSION,
@@ -41,6 +39,12 @@ def analyze(root, settings=None):
         "scores": scores,
         "grade": grade_for(scores["overall"]),
     }
+
+
+def _count_lines(project):
+    """Total lines, or None when no file could be parsed."""
+    total = sum(len(f.source.splitlines()) for f in project.parsed)
+    return total if project.parsed else None
 
 
 def _run_checks(project, settings):

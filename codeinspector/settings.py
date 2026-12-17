@@ -30,8 +30,8 @@ def load_settings(root):
     path = Path(root) / SETTINGS_FILE
     values = _read(path) if path.is_file() else {}
     known = {item.name for item in fields(Settings)}
-    for name, value in values.items():
-        _validate(name, value, known)
+    for item in values.items():
+        _validate(item, known)
     if "disabled" in values:
         values["disabled"] = frozenset(values["disabled"])
     return Settings(**values)
@@ -44,7 +44,8 @@ def _read(path):
         raise SettingsError(f"Cannot read {SETTINGS_FILE}: {error}")
 
 
-def _validate(name, value, known):
+def _validate(item, known):
+    name, value = item
     if name not in known:
         raise SettingsError(f"Unknown setting: {name}")
     if name == "disabled":
