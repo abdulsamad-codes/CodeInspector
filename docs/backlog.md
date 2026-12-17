@@ -16,6 +16,13 @@ All tasks belong to Abdul Samad. Individual work has instructor permission.
 | Add settings and readable reports | High | Done |
 | Add unused imports and duplicate checks | Later | Done |
 | Add report export and explained scoring | Later | Done |
+| Web API: ZIP and GitHub checks with limits | High | Done |
+| Scrape PEP 8 guidance with a fallback | High | Done |
+| Save and share reports in Supabase | High | Built; real database not yet tested |
+| Website with annotated reports | High | Done |
+| Windows client (.exe) | High | Done |
+| Deploy the website on Vercel | High | To do |
+| Demo video and final submission ZIP | High | To do |
 | Research AI-use detection and false positives | Optional | Later research |
 
 Add relevant tests with each implemented check, including valid examples, violations, and error cases. A task is done when those checks pass and the documentation matches its behavior. Update this backlog and commit each completed task directly to main.

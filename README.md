@@ -1,52 +1,87 @@
 # CodeInspector
 
-A clean code evaluator for student Python projects.
+Checks how clean and complete a student Python project is, and shows each problem beside the line that causes it. It never runs the code it checks.
 
-This is my semester project for Software Construction and Development at IMSciences, taught by Engr. Muhammad Umer Haroon. It will read a Python project and suggest improvements to its naming, formatting, functions, and missing documentation.
+This is my semester project for Software Construction and Development at IMSciences, taught by Engr. Muhammad Umer Haroon.
 
-**Current status:** Development has started. The tool can find and parse the Python files in a project folder; code checks are not implemented yet.
+Abdul Samad | BSSE, Group A | Semester 5 | Roll number 2 | [abdulsamad-codes](https://github.com/abdulsamad-codes)
 
-## About Me
+I am working individually with the instructor's permission.
 
-Abdul Samad | BSSE, Group A | Semester 5 | Roll number 2
+## What It Checks
 
-GitHub: [abdulsamad-codes](https://github.com/abdulsamad-codes)
+- **PEP 8:** names, indentation, line lengths, blank lines, spaces and import layout.
+- **Course rules:** functions up to 20 lines, nesting depth 2, two parameters, one return, no `break`/`continue`, no direct recursion.
+- **Completeness:** README and test files, empty functions, unused imports, duplicate functions.
 
-I am working individually with the instructor's permission and will handle development, testing, documentation, and Git updates.
+Each kind gets a score: 100 minus penalty points per 100 lines, rounded down. The arithmetic is shown.
 
-## How to Run
+## Use It
 
-Needs Python 3.11 or newer. The tool uses only the standard library; pytest is needed for tests.
+**Windows client** (no Python needed):
+
+```powershell
+CodeInspector.exe C:\path\to\project
+CodeInspector.exe C:\path\to\project --html report.html --json report.json
+CodeInspector.exe C:\path\to\project --share --server https://your-site.example
+```
+
+A double click asks for the folder.
+
+**From source** (Python 3.11 or newer):
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install pytest
-```
-
-List the Python files that would be checked and report any that cannot be parsed:
-
-```powershell
+.venv\Scripts\python -m pip install uv
+.venv\Scripts\uv sync --extra dev
 .venv\Scripts\python -m codeinspector path\to\project
 ```
 
-It skips `.git`, `.venv`, `venv`, `__pycache__`, `build`, `dist` and `*.egg-info` folders, and does not follow links or junctions.
+**Settings:** copy `codeinspector.example.toml` to `codeinspector.toml` in the project being checked.
 
-Run the tests:
+## Run the Website Locally
+
+```powershell
+$env:DATABASE_URL = "<Supabase transaction pooler connection string>"   # optional
+.venv\Scripts\python -m uvicorn service.app:app --port 8000
+```
+
+In a second terminal:
+
+```powershell
+cd web
+npm ci
+npm run dev
+```
+
+Without a database, checks still work; reports just get no share link.
+
+## Tests and Build
 
 ```powershell
 .venv\Scripts\python -m pytest
+cd web; npm test; npm run build; cd ..
+powershell -File scripts\build_exe.ps1     # release\CodeInspector.exe
 ```
 
-## What It Will Check
+## Deploy
 
-- Selected PEP 8 naming and formatting rules, as suggested by Sir Umer.
-- Course rules about small functions, nesting, arguments, returns, and recursion.
-- Missing README/test files and empty functions.
-- Unused imports, similar functions, and scores in a later stage.
+1. Create the database tables: set `DATABASE_URL`, then run `.venv\Scripts\python scripts\create_tables.py`.
+2. In Vercel, import this repository and add the `DATABASE_URL` environment variable (transaction pooler, port 6543). `GITHUB_TOKEN` is optional.
+3. Put the site address in `DEFAULT_SERVER` in `codeinspector/share.py` and rebuild the client.
 
-AI-use detection is also a research goal for later. It cannot prove who wrote a piece of code.
+## Where the Course Requirements Are Met
 
-The tool will run locally from the command line. It will use Python's `ast` module for code structure and text/token checks for formatting, without executing the project's code. Reports will show issues, file locations, and suggestions. Supported rules and limits will be configurable.
+| Requirement | Where |
+| --- | --- |
+| Functions and modular code | `codeinspector/checks/` (one module per kind of check), `service/` |
+| Web scraping | `service/pep8.py` reads PEP 8 from peps.python.org |
+| Async | `service/github.py`, `service/pep8.py`, `service/store.py` |
+| Clean code | A test runs the tool on its own code (`tests/engine/test_own_code.py`) |
+| Defensive programming | `service/archive.py`, `service/limits.py`, `service/models.py`, `codeinspector/parsing.py` |
+| API | Our own (`service/app.py`) and GitHub's (`service/github.py`) |
+| Package managers | `pyproject.toml` with `uv.lock`; `web/package.json` with `npm` |
+| Windows `.exe` | `scripts/build_exe.ps1` |
 
 ## Project Files
 
@@ -58,14 +93,12 @@ The tool will run locally from the command line. It will use Python's `ast` modu
 ```text
 CodeInspector/
 |-- codeinspector/   analysis engine and command line
-|-- tests/
-|   |-- engine/      engine and command line tests
-|   `-- service/     web service tests
-|-- docs/
-|   |-- design/      how the application is put together
-|   |-- plans/       build steps
-|   `-- references/  assignment and proposal
-`-- pyproject.toml
+|-- service/         web API: uploads, GitHub, PEP 8 scraping, storage
+|-- web/             React website
+|-- supabase/        database tables
+|-- scripts/         build and maintenance scripts
+|-- tests/           engine and service tests
+`-- docs/            requirements, design, plan and references
 ```
 
 ## Naming and Versions
