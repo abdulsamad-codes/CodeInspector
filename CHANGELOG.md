@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.5.0
+
+The website.
+
+- Check a GitHub link or a ZIP file and read the problems beside each line.
+- Grade stamp with the score calculation, filters, rules page and help pages.
+- Works on phones; marks do not move when reduced motion is set.
+- Scores are now rounded down.
+
 ## 0.4.0
 
 A web service around the engine.

@@ -1,6 +1,6 @@
 [project]
 name = "codeinspector"
-version = "0.4.0"
+version = "0.5.0"
 description = "A clean code evaluator for student Python projects."
 requires-python = ">=3.11"
 # Used by the web service only; the engine needs just the standard library.
