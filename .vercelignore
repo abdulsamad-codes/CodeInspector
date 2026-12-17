@@ -1,0 +1,9 @@
+.venv/
+web/node_modules/
+public/
+tests/
+docs/
+release/
+tmp/
+.env
+*.pdf
