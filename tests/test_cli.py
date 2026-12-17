@@ -22,3 +22,14 @@ def test_never_runs_the_code_it_finds(tmp_path, capsys):
     main([str(tmp_path)])
 
     assert not marker.exists()
+
+
+def test_reports_files_that_cannot_be_parsed(tmp_path, capsys):
+    (tmp_path / "bad.py").write_text("def broken(:\n", encoding="utf-8")
+    (tmp_path / "good.py").write_text("x = 1\n", encoding="utf-8")
+
+    assert main([str(tmp_path)]) == 0
+
+    captured = capsys.readouterr()
+    assert captured.out == "bad.py\ngood.py\n"
+    assert captured.err.startswith("bad.py:1: Syntax error: ")

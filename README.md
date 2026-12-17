@@ -4,7 +4,7 @@ A clean code evaluator for student Python projects.
 
 This is my semester project for Software Construction and Development at IMSciences, taught by Engr. Muhammad Umer Haroon. It will read a Python project and suggest improvements to its naming, formatting, functions, and missing documentation.
 
-**Current status:** Development has started. The tool can find the Python files in a project folder; parsing and code checks are not implemented yet.
+**Current status:** Development has started. The tool can find and parse the Python files in a project folder; code checks are not implemented yet.
 
 ## About Me
 
@@ -23,7 +23,7 @@ python -m venv .venv
 .venv\Scripts\python -m pip install pytest
 ```
 
-List the Python files that would be checked:
+List the Python files that would be checked and report any that cannot be parsed:
 
 ```powershell
 .venv\Scripts\python -m codeinspector path\to\project
