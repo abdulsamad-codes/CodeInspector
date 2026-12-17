@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.2.0 - 17 December 2026
+
+First working code: the tool finds and parses Python files without running them.
+
+- Added a design for the website, API and Windows client.
 - Added safe parsing that reports syntax, encoding and read errors, with tests.
 - Added Python file discovery and a command that lists the files found, with tests.
 - Clarified the workflow for focused commits on main and the exact Assignment 1 submission files.
