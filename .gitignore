@@ -26,3 +26,6 @@ public/
 
 # Browser check output
 .playwright-mcp/
+
+# Built client
+release/
