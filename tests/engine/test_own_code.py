@@ -1,13 +1,16 @@
 from pathlib import Path
 
+import pytest
+
 from codeinspector.engine import analyze
 
-PACKAGE = Path(__file__).parents[2] / "codeinspector"
+ROOT = Path(__file__).parents[2]
 PROJECT_WIDE = {"missing-readme", "missing-tests"}
 
 
-def test_the_engine_follows_its_own_rules():
-    findings = analyze(PACKAGE)["findings"]
+@pytest.mark.parametrize("folder", ["codeinspector", "service", "scripts"])
+def test_our_code_follows_its_own_rules(folder):
+    findings = analyze(ROOT / folder)["findings"]
 
     broken = [f for f in findings if f["rule"] not in PROJECT_WIDE]
 
