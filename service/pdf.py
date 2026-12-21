@@ -1,60 +1,67 @@
-"""Create a short, readable PDF summary for a CodeInspector report."""
-
-from io import BytesIO
-
-from reportlab.lib.pagesizes import A4
-from reportlab.pdfgen import canvas
+"""Create a small, dependency-free PDF summary for a report."""
 
 
 def report_pdf(report):
-    """Return report bytes with scores, priorities, and every finding."""
-    output = BytesIO()
-    page = canvas.Canvas(output, pagesize=A4)
-    width, height = A4
-    x, y = 48, height - 52
+    """Return a valid PDF containing scores, priorities, and findings."""
+    lines = _lines(report)
+    pages = [lines[index:index + 45] for index in range(0, len(lines), 45)] or [[]]
+    objects = [b"<< /Type /Catalog /Pages 2 0 R >>", None, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    page_numbers = []
+    for page_lines in pages:
+        content = ["BT", "/F1 10 Tf", "48 790 Td"]
+        for index, text in enumerate(page_lines):
+            if index:
+                content.append("0 -16 Td")
+            content.append(f"({_escape(text)}) Tj")
+        content.append("ET")
+        stream = "\n".join(content).encode("ascii", "replace")
+        content_number = len(objects) + 1
+        objects.append(f"<< /Length {len(stream)} >>\nstream\n".encode("ascii") + stream + b"\nendstream")
+        page_number = len(objects) + 1
+        objects.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents {content_number} 0 R >>".encode("ascii"))
+        page_numbers.append(page_number)
+    kids = " ".join(f"{number} 0 R" for number in page_numbers)
+    objects[1] = f"<< /Type /Pages /Kids [{kids}] /Count {len(page_numbers)} >>".encode("ascii")
+    return _document(objects)
 
-    def line(text, size=10, gap=15):
-        nonlocal y
-        if y < 52:
-            page.showPage()
-            y = height - 52
-        page.setFont("Helvetica", size)
-        page.drawString(x, y, _safe(text)[:120])
-        y -= gap
 
-    line("CodeInspector report", 18, 26)
-    line(report["name"], 13, 20)
-    line(f"Files: {report['files']} | Lines: {report['lines']} | Problems: {len(report['findings'])}")
-    line(f"Overall score: {report['scores']['overall'] if report['scores']['overall'] is not None else 'Not graded'} | Grade: {report['grade'] or 'Not graded'}", 11, 22)
-    line("Category scores", 12, 18)
+def _lines(report):
+    lines = ["CodeInspector report", report["name"], f"Files: {report['files']} | Lines: {report['lines']} | Problems: {len(report['findings'])}", f"Overall: {report['scores']['overall'] if report['scores']['overall'] is not None else 'Not graded'} | Grade: {report['grade'] or 'Not graded'}", "", "Category scores"]
     for category, score in report["scores"].items():
-        if category == "overall":
-            continue
-        title = category.replace("_", " ").title()
-        line(f"  {title}: {score['score'] if score else 'Not scored'}", 10)
-    line("Priority guidance", 12, 18)
-    priorities = _priorities(report["findings"])
-    for priority, text in priorities:
-        line(f"  {priority}: {text}", 10)
-    line("Findings", 12, 18)
+        if category != "overall":
+            lines.append(f"{category.title()}: {score['score'] if score else 'Not scored'}")
+    lines += ["", "Priority guidance"]
+    counts = {}
+    for finding in report["findings"]:
+        counts[finding["category"]] = counts.get(finding["category"], 0) + 1
+    if counts:
+        for category, count in sorted(counts.items(), key=lambda item: item[1], reverse=True)[:3]:
+            lines.append(f"Address {category} first ({count} finding(s)).")
+    else:
+        lines.append("No findings were reported by the enabled checks.")
+    lines += ["", "Findings"]
     for finding in report["findings"]:
         location = f"{finding['path']}:{finding['line']}" if finding["line"] else finding["path"]
-        line(f"[{finding['category']}] {location} - {finding['message']}", 9, 13)
-        line(f"  Fix: {finding['suggestion']}", 9, 13)
-    page.save()
-    return output.getvalue()
+        lines.append(f"[{finding['category']}] {location} - {finding['message']}")
+        lines.append(f"Fix: {finding['suggestion']}")
+    return lines
 
 
-def _priorities(findings):
-    counts = {}
-    for finding in findings:
-        category = finding["category"]
-        counts[category] = counts.get(category, 0) + 1
-    if not counts:
-        return [("Good", "No findings were reported by the enabled checks.")]
-    ordered = sorted(counts.items(), key=lambda item: item[1], reverse=True)
-    return [("First", f"Address {category} ({count} finding(s)); review these before style polish.") for category, count in ordered[:3]]
+def _escape(text):
+    return str(text).encode("ascii", "replace").decode("ascii").replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")[:145]
 
 
-def _safe(text):
-    return str(text).encode("ascii", "replace").decode("ascii")
+def _document(objects):
+    output = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(output))
+        output.extend(f"{number} 0 obj\n".encode("ascii"))
+        output.extend(body)
+        output.extend(b"\nendobj\n")
+    start = len(output)
+    output.extend(f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode("ascii"))
+    for offset in offsets[1:]:
+        output.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+    output.extend(f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n".encode("ascii"))
+    return bytes(output)
