@@ -85,6 +85,8 @@ powershell -File scripts\build_exe.ps1     # release\CodeInspector.exe
 | Package managers | `pyproject.toml` with `uv.lock`; `web/package.json` with `npm` |
 | Windows `.exe` | `scripts/build_exe.ps1` |
 
+Vercel uses `api/index.py` as the FastAPI entry point and serves the built React files from `public/`.
+
 ## Project Files
 
 - [Requirements](docs/requirements.md) and [submission PDF](docs/requirements.pdf)
