@@ -4,7 +4,10 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SKIPPED_FOLDERS = {".git", ".venv", "venv", "__pycache__", "build", "dist"}
+SKIPPED_FOLDERS = {
+    ".git", ".claude", ".venv", "venv", "__pycache__", ".pytest_cache",
+    ".ruff_cache", ".mypy_cache", "node_modules", "build", "dist",
+}
 SKIPPED_SUFFIX = ".egg-info"
 JUNCTION_TAG = 0xA0000003
 

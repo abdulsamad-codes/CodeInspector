@@ -8,6 +8,8 @@ Abdul Samad | BSSE, Group A | Semester 5 | Roll number 2 | [abdulsamad-codes](ht
 
 I am working individually with the instructor's permission.
 
+**Current status:** The analysis engine, web service, website, Windows client, and tests are implemented. Deployment and final submission packaging remain.
+
 ## What It Checks
 
 - **PEP 8:** names, indentation, line lengths, blank lines, spaces and import layout.
@@ -87,7 +89,7 @@ powershell -File scripts\build_exe.ps1     # release\CodeInspector.exe
 
 - [Requirements](docs/requirements.md) and [submission PDF](docs/requirements.pdf)
 - [Design](docs/design/web-app.md) and [build plan](docs/plans/build-plan.md)
-- [Task backlog](docs/backlog.md) and [version history](CHANGELOG.md)
+- [Task backlog](docs/backlog.md) and [version history](CHANGELOG.md), currently at `v0.5.0`
 - Original [assignment](docs/references/Assignment_1_SCD_IMSCIENCES.pdf) and [proposal](docs/references/CodeInspector_Project_Proposal.pdf)
 
 ```text
@@ -109,7 +111,7 @@ Work will be recorded directly on `main` in focused commits after checking each 
 
 Significant milestones use annotated `vMAJOR.MINOR.PATCH` tags: major for incompatible changes after the stable release, minor for features, and patch for fixes. During early 0.x development, interfaces may change. Git history replaces numbered copies of files. Routine wording edits do not need a new tag.
 
-`v0.1.0` marks the initial planning work. `v1.0.0` will mark the first complete version. The requirements and backlog will be updated during the semester.
+`v0.1.0` marks the initial planning work and `v0.5.0` marks the current implemented website milestone. `v1.0.0` will mark the first complete agreed release. The requirements and backlog will be updated during the semester.
 
 These checks provide feedback, not proof of program correctness or complete PEP 8 compliance.
 
