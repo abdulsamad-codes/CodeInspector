@@ -38,7 +38,11 @@ def test_ignores_non_python_files(tmp_path):
 
 @pytest.mark.parametrize(
     "folder",
-    [".git", ".venv", "venv", "__pycache__", "build", "dist", "demo.egg-info"],
+    [
+        ".git", ".claude", ".venv", "venv", "__pycache__", ".pytest_cache",
+        ".ruff_cache", ".mypy_cache", "node_modules", "build", "dist",
+        "demo.egg-info",
+    ],
 )
 def test_skips_excluded_folders(tmp_path, folder):
     hidden = (f"{folder}/hidden.py", f"pkg/{folder}/x.py")

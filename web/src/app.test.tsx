@@ -56,6 +56,22 @@ test("shows the API's message when a check fails", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain("Repository not found.");
 });
 
+test("submits a repository check and shows progress", async () => {
+  const result = { id: "abc123", report, sources: { "a.py": "x = 1\n" } };
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+    new Response(JSON.stringify(result), { status: 200 }),
+  ));
+  inRouter(<Start />);
+
+  fireEvent.change(screen.getByLabelText(/repository link/i), {
+    target: { value: "https://github.com/me/project" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /inspect link/i }));
+
+  expect((await screen.findByRole("status")).textContent).toContain("Inspecting your project");
+  expect(fetch).toHaveBeenCalledWith("/api/checks/github", expect.objectContaining({ method: "POST" }));
+});
+
 test("refuses a large ZIP before uploading it", async () => {
   const send = vi.fn();
   vi.stubGlobal("fetch", send);
@@ -83,6 +99,19 @@ test("lists findings when the report has no source code", () => {
   inRouter(<ReportView result={{ report, sources: {} }} />);
 
   expect(screen.getByText(/not snake_case/)).toBeTruthy();
+});
+
+test("filters a report by category and file", () => {
+  const second = { ...finding, rule: "function-length", category: "course" as const, path: "b.py" };
+  const filteredReport = { ...report, findings: [finding, second] };
+  inRouter(<ReportView result={{ report: filteredReport, sources: {} }} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "PEP 8" }));
+  expect(screen.getByText(/not snake_case/)).toBeTruthy();
+  expect(screen.queryByText(/function-length/)).toBeNull();
+
+  fireEvent.change(screen.getByLabelText("File"), { target: { value: "a.py" } });
+  expect(screen.getAllByText("a.py").length).toBeGreaterThan(0);
 });
 
 test("says why a project is not graded", () => {
