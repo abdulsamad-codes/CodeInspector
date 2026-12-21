@@ -16,6 +16,7 @@ from service.analysis import check_archive
 from service.archive import ArchiveError
 from service.github import GitHubError, download_repo, parse_link
 from service.models import LinkRequest, ReportModel
+from service.pdf import report_pdf
 from service.pep8 import guidance
 
 app = FastAPI(title="CodeInspector API", version="1")
@@ -97,6 +98,21 @@ async def share_report(request: Request):
     if report_id is None:
         raise store.StoreError("The report could not be saved.")
     return {"id": report_id}
+
+
+@app.post("/api/reports/pdf", dependencies=[Depends(limit_checks)])
+async def download_report_pdf(request: Request):
+    """Return a PDF for a report already shown in the browser."""
+    from fastapi.responses import Response
+
+    report = _read_report(await request.body())
+    return Response(
+        report_pdf(report.model_dump()),
+        media_type="application/pdf",
+        headers={"Content-Disposition": (
+            "attachment; filename=codeinspector-report.pdf"
+        )},
+    )
 
 
 def _read_report(body):

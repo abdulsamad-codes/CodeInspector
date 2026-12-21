@@ -6,6 +6,7 @@ from pathlib import Path
 from codeinspector.checks import (
     completeness,
     duplicates,
+    defensive,
     formatting,
     functions,
     imports,
@@ -16,7 +17,9 @@ from codeinspector.rules import RULES
 from codeinspector.scoring import grade_for, score_report
 from codeinspector.settings import load_settings
 
-CHECKS = (naming, formatting, functions, completeness, imports, duplicates)
+CHECKS = (
+    naming, formatting, functions, completeness, imports, duplicates, defensive
+)
 REPORT_VERSION = 1
 
 

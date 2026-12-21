@@ -34,6 +34,7 @@ const report: Report = {
     pep8: { score: 99, penalty: 1, lines: 3 },
     course: null,
     completeness: null,
+    defensive: null,
     overall: 99,
   },
   grade: "A",
@@ -101,6 +102,12 @@ test("lists findings when the report has no source code", () => {
   expect(screen.getByText(/not snake_case/)).toBeTruthy();
 });
 
+test("offers a PDF download for the final report", () => {
+  inRouter(<ReportView result={{ report, sources: {} }} />);
+
+  expect(screen.getByRole("button", { name: /download pdf report/i })).toBeTruthy();
+});
+
 test("filters a report by category and file", () => {
   const second = { ...finding, rule: "function-length", category: "course" as const, path: "b.py" };
   const filteredReport = { ...report, findings: [finding, second] };
@@ -115,7 +122,7 @@ test("filters a report by category and file", () => {
 });
 
 test("says why a project is not graded", () => {
-  const scores = { pep8: null, course: null, completeness: null, overall: null };
+  const scores = { pep8: null, course: null, completeness: null, defensive: null, overall: null };
   const empty = { ...report, files: 0, findings: [], scores, grade: null, incomplete: true };
 
   inRouter(<ReportView result={{ report: empty, sources: {} }} />);

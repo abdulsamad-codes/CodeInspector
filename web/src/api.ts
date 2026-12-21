@@ -35,6 +35,16 @@ export function getReport(id: string): Promise<CheckResult> {
   return request(`/api/reports/${encodeURIComponent(id)}`);
 }
 
+export async function downloadReportPdf(report: CheckResult["report"]): Promise<Blob> {
+  const response = await fetch("/api/reports/pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(report),
+  });
+  if (!response.ok) throw new Error("The PDF could not be created.");
+  return response.blob();
+}
+
 export async function getRules(): Promise<Rule[]> {
   return (await request<{ rules: Rule[] }>("/api/rules")).rules;
 }

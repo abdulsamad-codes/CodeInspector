@@ -5,7 +5,7 @@ export function About() {
       <ol className="steps">
         <li><h2>Read</h2><p>Python files are found in your project. Virtual environments, build folders and links are skipped.</p></li>
         <li><h2>Parse</h2><p>Each file is read as text and turned into a syntax tree. Your code is never run or imported.</p></li>
-        <li><h2>Check</h2><p>Naming and layout (PEP 8), course function rules, and completeness: README, tests, empty or repeated functions, unused imports.</p></li>
+        <li><h2>Check</h2><p>PEP 8, course function rules, completeness, and defensive programming: unchecked input, unsafe conversions, silent exceptions, and mutable defaults.</p></li>
         <li><h2>Score</h2><p>Each kind of problem has a weight. Penalties are divided by the size of the project, and the arithmetic is shown.</p></li>
       </ol>
       <p>

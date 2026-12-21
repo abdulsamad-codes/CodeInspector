@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 
-import { getReport } from "../api";
+import { downloadReportPdf, getReport } from "../api";
 import { AnnotatedSource } from "../components/AnnotatedSource";
 import { FindingList } from "../components/FindingList";
 import { GradeStamp } from "../components/GradeStamp";
@@ -44,11 +44,12 @@ export function ReportView({ result, saved = false }: { result: CheckResult; sav
   const [category, setCategory] = useState<Category | "all">("all");
   const [file, setFile] = useState("all");
   const [copied, setCopied] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const shown = report.findings.filter(
     (f) => (category === "all" || f.category === category) && (file === "all" || f.path === file),
   );
   const paths = [...new Set(report.findings.map((f) => f.path))];
-  const options: (Category | "all")[] = ["all", "pep8", "course", "completeness"];
+  const options: (Category | "all")[] = ["all", "pep8", "course", "completeness", "defensive"];
 
   return (
     <div className="page report">
@@ -65,6 +66,20 @@ export function ReportView({ result, saved = false }: { result: CheckResult; sav
               {copied ? "Link copied" : "Copy report link"}
             </button>
           )}
+          <button type="button" className="quiet" disabled={pdfBusy} onClick={async () => {
+            setPdfBusy(true);
+            try {
+              const blob = await downloadReportPdf(report);
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = `${report.name || "codeinspector"}-report.pdf`;
+              link.click();
+              URL.revokeObjectURL(url);
+            } finally {
+              setPdfBusy(false);
+            }
+          }}>{pdfBusy ? "Preparing PDF…" : "Download PDF report"}</button>
         </div>
         <GradeStamp report={report} />
       </header>

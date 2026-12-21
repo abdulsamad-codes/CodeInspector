@@ -61,6 +61,14 @@ def test_a_saved_report_can_be_read(monkeypatch):
     assert client.get("/api/reports/zzz").status_code == 404
 
 
+def test_report_pdf_is_downloadable():
+    response = client.post("/api/reports/pdf", json=upload({"a.py": "x = 1\n"}).json()["report"])
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF")
+
+
 def test_too_many_checks_are_refused(monkeypatch):
     async def refuse(visitor):
         return False

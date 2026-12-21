@@ -32,9 +32,10 @@ Sir Umer suggested researching PEP 8 when reviewing the idea. The project will u
 4. Check selected formatting rules: four-space block indentation, line lengths, blank lines, whitespace, and simple import layout. Start with 79-character code lines and 72-character comment/docstring lines, allowing configuration and valid continuation-line exceptions.
 5. Apply course rules about short functions, shallow nesting, argument counts, multiple returns, loop control, and direct recursion. Review tail-call patterns where feasible. These are separate from PEP 8.
 6. Identify missing README/test files and empty functions. Recognize common README formats and test_*.py or *_test.py files.
-7. Produce a readable report with the rule, file, line where relevant, and a suggestion. Separate PEP 8, course, and completeness findings. Clearly report files that could not be checked.
+7. Produce a readable report with the rule, file, line where relevant, and a suggestion. Separate PEP 8, course, completeness, and defensive-programming findings. Clearly report files that could not be checked.
 8. Allow supported checks to be disabled and thresholds changed through a settings file. Reject invalid settings clearly.
-9. Report unused imports and duplicate functions, export reports as JSON and HTML, and score each kind of finding with the calculation shown. Disabled checks must not reduce scores.
+9. Report unused imports and duplicate functions, export reports as JSON, HTML, and downloadable PDF, and score each kind of finding with the calculation shown. Disabled checks must not reduce scores.
+10. Flag conservative defensive-programming signals such as unchecked `input()`, numeric conversion without error handling, bare or silent exception handlers, and mutable default parameters. These findings must be described as static guidance, not proof of runtime correctness.
 10. After the core works, research AI-use detection. Evaluate false positives before including it; any result must be labelled experimental rather than proof of authorship.
 
 AST handles structure; source text and tokens support formatting checks.

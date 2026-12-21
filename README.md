@@ -15,6 +15,7 @@ I am working individually with the instructor's permission.
 - **PEP 8:** names, indentation, line lengths, blank lines, spaces and import layout.
 - **Course rules:** functions up to 20 lines, nesting depth 2, two parameters, one return, no `break`/`continue`, no direct recursion.
 - **Completeness:** README and test files, empty functions, unused imports, duplicate functions.
+- **Defensive programming:** unchecked `input()`, unsafe numeric conversions, broad or silent exception handling, and mutable default parameters.
 
 Each kind gets a score: 100 minus penalty points per 100 lines, rounded down. The arithmetic is shown.
 
@@ -116,6 +117,7 @@ Significant milestones use annotated `vMAJOR.MINOR.PATCH` tags: major for incomp
 `v0.1.0` marks the initial planning work and `v0.5.0` marks the current implemented website milestone. `v1.0.0` will mark the first complete agreed release. The requirements and backlog will be updated during the semester.
 
 These checks provide feedback, not proof of program correctness or complete PEP 8 compliance.
+The web report also has a **Download PDF report** button. The PDF includes category scores, the most important areas to fix first, and every finding with its suggested fix. Defensive checks are static signals; they cannot prove that every runtime input or bug is handled.
 
 ## Assignment 1 Submission
 

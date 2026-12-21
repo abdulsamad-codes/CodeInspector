@@ -27,7 +27,7 @@ class Failure(Strict):
 
 class FindingModel(Failure):
     rule: Literal[tuple(RULES)]
-    category: Literal["pep8", "course", "completeness"]
+    category: Literal["pep8", "course", "completeness", "defensive"]
     suggestion: str = Text
 
 
@@ -41,6 +41,7 @@ class Scores(Strict):
     pep8: Score | None
     course: Score | None
     completeness: Score | None
+    defensive: Score | None = None
     overall: int | None = Field(ge=0, le=100)
 
 

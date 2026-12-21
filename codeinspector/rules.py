@@ -6,8 +6,9 @@ CATEGORIES = {
     "pep8": "PEP 8",
     "course": "Course rules",
     "completeness": "Completeness",
+    "defensive": "Defensive programming",
 }
-WEIGHTS = {"pep8": 1, "course": 3, "completeness": 5}
+WEIGHTS = {"pep8": 1, "course": 3, "completeness": 5, "defensive": 4}
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,13 @@ COMPLETENESS_RULES = [
     ("unused-import", "No unused imports"),
     ("duplicate-function", "No duplicate functions"),
 ]
+DEFENSIVE_RULES = [
+    ("bare-except", "Specific exception handling"),
+    ("except-pass", "Handled exceptions"),
+    ("raw-input", "Validated user input"),
+    ("conversion-without-guard", "Safe numeric conversion"),
+    ("mutable-default", "Safe default parameters"),
+]
 
 
 def _build_rules():
@@ -59,6 +67,9 @@ def _build_rules():
     listed += [(i, "course", title, None) for i, title in COURSE_RULES]
     listed += [
         (i, "completeness", title, None) for i, title in COMPLETENESS_RULES
+    ]
+    listed += [
+        (i, "defensive", title, None) for i, title in DEFENSIVE_RULES
     ]
     return {
         rule_id: Rule(rule_id, group, title, WEIGHTS[group], anchor)

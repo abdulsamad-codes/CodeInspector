@@ -1,4 +1,4 @@
-export type Category = "pep8" | "course" | "completeness";
+export type Category = "pep8" | "course" | "completeness" | "defensive";
 
 export interface Finding {
   rule: string;
@@ -53,4 +53,5 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   pep8: "PEP 8",
   course: "Course rules",
   completeness: "Completeness",
+  defensive: "Defensive programming",
 };
