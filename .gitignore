@@ -32,3 +32,6 @@ release/
 
 # Submission bundle
 submission/
+
+.vercel
+.env*
